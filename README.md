@@ -5,7 +5,7 @@ Live site: https://santhiya-2000.github.io/My_Portfolio/
 Software engineer (backend, data and AI). MS Computer Science, Western Michigan University (Dec 2026).
 
 ## What's here
-- `index.html` — the whole site in one file (HTML, CSS, JavaScript and the headshot are built in)
+- `index.html` — the whole site in one file (HTML, CSS, JavaScript, three.js scenes and the headshot are built in)
 - `.nojekyll` — tells GitHub Pages to serve the file as is
 
 ## Run locally
