@@ -166,6 +166,10 @@ footer{position:relative;z-index:1;padding:22px max(6vw,20px);color:var(--mut);f
 .qopts button.right{border-color:#4ec9b0;background:rgba(78,201,176,.15)}.qopts button.wrong{border-color:#f44747;background:rgba(244,71,71,.15)}
 .qexp{margin:0;color:#d4d4d4;font-size:15px;min-height:1.5em}.qexp b{color:var(--ty)}.qexp b.no{color:#f44747}
 .qnext{align-self:flex-start}
+.lr{position:absolute;left:12px;right:12px;bottom:12px;display:none;justify-content:space-between;pointer-events:none}
+.lr button{pointer-events:auto;width:64px;height:52px;border:1px solid #3c3c3c;background:rgba(37,37,38,.9);color:#e8e8e8;border-radius:10px;font-size:18px;cursor:pointer}
+@media(hover:none),(max-width:760px){.lr{display:flex}}
+#rscore{color:var(--ty)}#rcom{color:var(--code)}
 /* projects page */
 #projview{position:relative;z-index:1}
 .phead{padding:110px max(6vw,20px) 40px}
@@ -289,12 +293,13 @@ footer{position:relative;z-index:1;padding:22px max(6vw,20px);color:var(--mut);f
 
 <section class="sec wide" id="play" data-obj="none" data-label="Play">
   <div class="inner">
-    <div class="head"><p class="kick">// play</p><h2>Take a break.</h2><p class="txt">Four tiny games, built from scratch in plain JavaScript. Pick a tab.</p></div>
+    <div class="head"><p class="kick">// play</p><h2>Take a break.</h2><p class="txt">Five tiny games, built from scratch in plain JavaScript. Pick a tab.</p></div>
     <div class="game">
       <div class="gtabs" role="tablist" aria-label="Games">
         <button role="tab" type="button" class="gt on" data-g="bugs" aria-selected="true"><span class="fic" style="color:#cbcb41">JS</span>bugs.js</button>
         <button role="tab" type="button" class="gt" data-g="typer" aria-selected="false"><span class="fic" style="color:#519aba">PY</span>typer.py</button>
         <button role="tab" type="button" class="gt" data-g="snake" aria-selected="false"><span class="fic" style="color:#4ec9b0">GO</span>snake.go</button>
+        <button role="tab" type="button" class="gt" data-g="race" aria-selected="false"><span class="fic" style="color:#dea584">RS</span>race.rs</button>
         <button role="tab" type="button" class="gt" data-g="quiz" aria-selected="false"><span class="fic" style="color:#c586c0">TS</span>quiz.ts</button>
       </div>
       <div class="gpane" data-p="bugs">
@@ -316,6 +321,12 @@ footer{position:relative;z-index:1;padding:22px max(6vw,20px);color:var(--mut);f
         <div class="gfield"><canvas id="scv" aria-label="Snake game board"></canvas>
           <div class="gover" id="sover"><p id="smsg">Arrow keys or WASD on a keyboard, swipe or the buttons on a phone.</p><button class="btn pri" type="button" id="sstart">Start pipeline</button></div>
           <div class="dpad" aria-label="Direction buttons"><button type="button" data-d="up" aria-label="Up">▲</button><button type="button" data-d="left" aria-label="Left">◀</button><button type="button" data-d="down" aria-label="Down">▼</button><button type="button" data-d="right" aria-label="Right">▶</button></div></div>
+      </div>
+      <div class="gpane" data-p="race" hidden>
+        <div class="ghud"><span>Dodge the errors · grab the { } commits</span><span id="rscore">0 m</span><span id="rcom">commits 0</span><span id="rbest">best 0 m</span></div>
+        <div class="gfield"><canvas id="rcv" aria-label="Car racing game board"></canvas>
+          <div class="gover" id="rover"><p id="rmsg">Ship it to production without hitting a single error.</p><button class="btn pri" type="button" id="rstart">Start driving</button></div>
+          <div class="lr" aria-label="Steering buttons"><button type="button" data-s="-1" aria-label="Steer left">◀</button><button type="button" data-s="1" aria-label="Steer right">▶</button></div></div>
       </div>
       <div class="gpane" data-p="quiz" hidden>
         <div class="ghud"><span>What does this print?</span><span id="qnum">1 / 8</span><span id="qscore">score 0</span></div>
@@ -532,7 +543,7 @@ fit();idle();requestAnimationFrame(tick);
 
 /* ---------- arcade: tabs ---------- */
 {
-const tabs=$$('.gt'),panes=$$('.gpane'),LANG={bugs:'JavaScript',typer:'Python',snake:'Go',quiz:'TypeScript'};
+const tabs=$$('.gt'),panes=$$('.gpane'),LANG={bugs:'JavaScript',typer:'Python',snake:'Go',race:'Rust',quiz:'TypeScript'};
 tabs.forEach(t=>t.addEventListener('click',()=>{const g=t.dataset.g;tabs.forEach(x=>{x.classList.toggle('on',x===t);x.setAttribute('aria-selected',x===t)});
  panes.forEach(p=>p.hidden=p.dataset.p!==g);$('#glang').textContent=LANG[g];if(g!=='bugs')$('#gerr').textContent='⊗ 0 problems';document.dispatchEvent(new CustomEvent('gswitch',{detail:g}))}));
 }
@@ -588,6 +599,61 @@ field.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-s
 $$('.dpad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(b.dataset.d)}));
 $('#sstart').addEventListener('click',()=>{reset();over.hidden=true;run=true;acc=0;cv.focus&&cv.focus()});
 document.addEventListener('gswitch',e=>{if(e.detail!=='snake'&&run){run=false;$('#smsg').textContent='Paused. Start a new pipeline?';$('#sstart').textContent='Start pipeline';over.hidden=false}});
+requestAnimationFrame(tick);
+}
+/* ---------- race.rs: lane racer ---------- */
+{
+const cv=$('#rcv'),g=cv.getContext('2d'),field=cv.parentElement,over=$('#rover'),pane=field.closest('.gpane'),dg=Math.min(devicePixelRatio||1,2);
+let W=0,H=0,RW=0,RX=0,lane=1,carX=0,objs=[],dist=0,coms=0,speed=0,run=false,last=performance.now(),nextAt=0,best=0,vis=false,dash=0,crash=0,boom=null;
+try{best=+localStorage.getItem('sv-race-best')||0}catch(e){}$('#rbest').textContent='best '+best+' m';
+const ERR=['404','null','NaN','merge conflict','segfault','timeout','500'];
+const fit=()=>{W=field.clientWidth;H=field.clientHeight;if(!W)return;cv.width=Math.round(W*dg);cv.height=Math.round(H*dg);RW=Math.min(W*.78,440);RX=(W-RW)/2;carX=laneX(lane);draw(performance.now())};
+new ResizeObserver(fit).observe(field);new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(field);
+const laneX=l=>RX+RW*(l+.5)/3,carW=()=>Math.min(44,RW/3*.5),carH=()=>carW()*1.75,carY=()=>H-carH()-(innerWidth<760?78:26);
+const steer=d=>{if(!run)return;lane=Math.max(0,Math.min(2,lane+d))};
+const spawn=()=>{const free=Math.floor(Math.random()*3),n=Math.random()<.45?2:1,used=new Set();
+ for(let k=0;k<n;k++){let l;do{l=Math.floor(Math.random()*3)}while(l===free||used.has(l));used.add(l);const cone=Math.random()<.3;objs.push({l,y:-60,kind:cone?'cone':'err',t:ERR[Math.floor(Math.random()*ERR.length)]})}
+ if(Math.random()<.55)objs.push({l:free,y:-150,kind:'com'})};
+const rr=(x,y,w,h,r,f)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
+const car=(x,y,now)=>{const w=carW(),h=carH();g.save();g.translate(x,y);
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(-w/2+4,6,w,h);
+ rr(-w/2-3,h*.14,5,h*.2,2,'#111');rr(w/2-2,h*.14,5,h*.2,2,'#111');rr(-w/2-3,h*.68,5,h*.2,2,'#111');rr(w/2-2,h*.68,5,h*.2,2,'#111');
+ rr(-w/2,0,w,h,w*.32,'#007acc');rr(-w/2+4,h*.2,w-8,h*.22,5,'#9cdcfe');rr(-w/2+5,h*.62,w-10,h*.16,4,'#4fa3e0');
+ rr(-w*.06,0,w*.12,h,2,'rgba(255,255,255,.75)');
+ g.fillStyle='#fff6c8';g.fillRect(-w/2+3,-1,w*.24,4);g.fillRect(w/2-3-w*.24,-1,w*.24,4);
+ if(run){g.fillStyle=`rgba(244,71,71,${.6+.4*Math.sin(now/80)})`;g.fillRect(-w/2+3,h-3,w*.22,3);g.fillRect(w/2-3-w*.22,h-3,w*.22,3)}g.restore()};
+const draw=now=>{if(!W)return;g.setTransform(dg,0,0,dg,0,0);g.fillStyle='#181818';g.fillRect(0,0,W,H);
+ g.font='500 11px "JetBrains Mono",monospace';g.fillStyle='#333';for(let y=((dash*.5)%22)-22;y<H;y+=22){g.fillText('{ }  =>  ;',8,y);g.fillText('fn ok()',W-70,y+11)}
+ g.fillStyle='#252526';g.fillRect(RX,0,RW,H);g.fillStyle='#3c3c3c';g.fillRect(RX-4,0,4,H);g.fillRect(RX+RW,0,4,H);
+ g.fillStyle='rgba(220,220,170,.55)';for(let l=1;l<3;l++){const x=RX+RW*l/3-2;for(let y=(dash%48)-48;y<H;y+=48)g.fillRect(x,y,4,26)}
+ objs.forEach(o=>{const x=laneX(o.l),lw=RW/3;
+  if(o.kind==='err'){const w=lw*.72,h=34;rr(x-w/2,o.y-h/2,w,h,6,'#5a1d1d');g.strokeStyle='#f44747';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(x-w/2,o.y-h/2,w,h,6):g.rect(x-w/2,o.y-h/2,w,h);g.stroke();
+   g.fillStyle='#f48771';g.textAlign='center';g.textBaseline='middle';const fs=o.t.length>8?11:14;g.font=`700 ${fs}px "JetBrains Mono",monospace`;g.fillText('⊗ '+o.t,x,o.y+1)}
+  else if(o.kind==='cone'){g.fillStyle='#ce9178';g.beginPath();g.moveTo(x,o.y-20);g.lineTo(x+15,o.y+16);g.lineTo(x-15,o.y+16);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(x-8,o.y-2,16,5);g.fillStyle='#3c3c3c';g.fillRect(x-19,o.y+15,38,5)}
+  else{const p=.85+.15*Math.sin(now/150);g.fillStyle='rgba(78,201,176,.18)';g.beginPath();g.arc(x,o.y,20*p,0,7);g.fill();g.fillStyle='#4ec9b0';g.textAlign='center';g.textBaseline='middle';g.font='700 18px "JetBrains Mono",monospace';g.fillText('{ }',x,o.y+1)}});
+ car(carX,carY(),now);
+ if(boom){const p=(now-boom.t)/600;if(p<1){for(let i=0;i<12;i++){const a=i*.52;g.fillStyle=i%2?'#f44747':'#dcdcaa';g.globalAlpha=1-p;g.beginPath();g.arc(boom.x+Math.cos(a)*p*50,boom.y+Math.sin(a)*p*50,5*(1-p)+1,0,7);g.fill()}g.globalAlpha=1}}
+ if(run&&speed>360){g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=2;for(let i=0;i<8;i++){const x=RX+((i*97+dash*3)%RW),y=(i*131+dash*4)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+40);g.stroke()}}};
+const end=now=>{run=false;crash=now;boom={x:carX,y:carY()+carH()/2,t:now};const m=Math.floor(dist/10),total=m+coms*25,nb=total>best;
+ if(nb){best=total;try{localStorage.setItem('sv-race-best',best)}catch(e){}$('#rbest').textContent='best '+best+' m'}
+ $('#rmsg').textContent=`Crashed into an error after ${m} m with ${coms} commit${coms===1?'':'s'} (+${coms*25} m bonus). Score ${total} m${nb?', a new best!':'.'}`;$('#rstart').textContent='Drive again';over.hidden=false};
+const tick=now=>{requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis||!W||pane.hidden)return;
+ carX+=(laneX(lane)-carX)*Math.min(1,dt*14);
+ if(run){speed=Math.min(620,speed+dt*14);dist+=speed*dt;dash+=speed*dt;$('#rscore').textContent=Math.floor(dist/10)+' m';
+  if(now>=nextAt){spawn();nextAt=now+Math.max(430,1150-speed*1.1)}
+  const cw=carW(),ch=carH(),cy=carY();
+  objs.forEach(o=>{o.y+=speed*dt;const x=laneX(o.l),half=o.kind==='err'?RW/3*.36:15,hh=o.kind==='err'?17:18;
+   if(o.y+hh>cy+6&&o.y-hh<cy+ch-6&&Math.abs(x-carX)<half+cw/2-4){if(o.kind==='com'){if(!o.got){o.got=true;coms++;$('#rcom').textContent='commits '+coms}}else if(run)end(now)}});
+  objs=objs.filter(o=>o.y<H+60&&!o.got)}
+ else if(!crash){dash+=60*dt}
+ draw(now)};
+addEventListener('keydown',e=>{if(!run||pane.hidden)return;const d={ArrowLeft:-1,ArrowRight:1,a:-1,d:1,A:-1,D:1}[e.key];if(d){e.preventDefault();steer(d)}});
+let sx=0,sy=0;field.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+field.addEventListener('touchend',e=>{if(!run||e.target.closest('button'))return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>24)steer(dx>0?1:-1);else{const r=field.getBoundingClientRect();steer(t.clientX-r.left<r.width/2?-1:1)}});
+field.addEventListener('mousedown',e=>{if(!run||e.target.closest('button'))return;const r=field.getBoundingClientRect();steer(e.clientX-r.left<r.width/2?-1:1)});
+$$('.lr button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();steer(+b.dataset.s)}));
+$('#rstart').addEventListener('click',()=>{objs=[];dist=0;coms=0;speed=220;lane=1;carX=laneX(1);crash=0;boom=null;$('#rcom').textContent='commits 0';over.hidden=true;run=true;nextAt=performance.now()+600});
+document.addEventListener('gswitch',e=>{if(e.detail!=='race'&&run){run=false;$('#rmsg').textContent='Paused. Ready to ship again?';$('#rstart').textContent='Start driving';over.hidden=false}});
 requestAnimationFrame(tick);
 }
 /* ---------- quiz.ts: guess the output ---------- */
