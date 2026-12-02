@@ -8,7 +8,7 @@ Software engineer (backend, data and AI). MS Computer Science, Western Michigan 
 - `index.html` — the whole site in one file (HTML, CSS, JavaScript, three.js scenes and the headshot are built in)
 - `.nojekyll` — tells GitHub Pages to serve the file as is
 
-## Run locally
+## Run locally 
 Open `index.html` in a browser. No build step, no dependencies.
 
 ## Direct links
