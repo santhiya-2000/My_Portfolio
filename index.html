@@ -193,6 +193,8 @@ footer{position:relative;z-index:1;padding:22px max(6vw,20px);color:var(--mut);f
 .qrow span{font-weight:500;color:#5b5348;font-family:"JetBrains Mono",monospace;font-size:13px}
 .qx{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1px solid #1e1e1e33;background:none;font-size:22px;cursor:pointer;color:#1e1e1e}
 .qlinks a{color:#1e1e1e;font-weight:700}
+.qdl{position:absolute;top:14px;right:68px;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:#0e639c;color:#fff;font:600 14px "Space Grotesk",sans-serif;text-decoration:none}.qdl:hover{background:#1177bb}
+@media(max-width:600px){.qdl{position:static;margin:0 0 12px}}
 @media(max-width:860px){
  .sec,.sec.wide{grid-template-columns:minmax(0,1fr);padding:44vh 16px 56px;align-items:start}
  .stage{display:none}
@@ -220,11 +222,11 @@ footer{position:relative;z-index:1;padding:22px max(6vw,20px);color:var(--mut);f
   <div class="inner">
     <p class="kick">&gt; whoami</p>
     <h1><span>Santhiya</span><span>Venkatesh<i class="cur"></i></span></h1>
-    <p class="lede">I build the systems that move data, then put AI to work on top of them.</p>
+    <p class="lede">I build reliable software that turns data into decisions, from enterprise security to the factory floor.</p>
     <p class="meta">Software Engineer · MS Computer Science, Western Michigan University · Kalamazoo, Michigan</p>
     <div class="btns">
       <a class="btn pri" href="mailto:santhiyavenkat.2000@gmail.com"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email me</a>
-      <button class="btn" type="button" data-qv><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Résumé</button>
+      <a class="btn" href="Santhiya_Venkatesh_Resume.pdf" download="Santhiya_Venkatesh_Resume.pdf"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download résumé</a>
       <a class="btn" href="https://www.linkedin.com/in/vsanthiya/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="btn" href="https://github.com/santhiya-2000" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -462,7 +464,7 @@ $('#aw').innerHTML=aw.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></
 
 /* quick view: the plain-text résumé */
 const qv=$('#qv');let qvLast=null;
-$('#qbox').innerHTML=`<button class="qx" type="button" aria-label="Close">×</button><h2>Santhiya Venkatesh</h2><p>Software Engineer · Kalamazoo, Michigan</p><p class="qlinks">${EMAIL} · <a href="${LI}" target="_blank" rel="noopener">LinkedIn</a> · <a href="${GH}" target="_blank" rel="noopener">GitHub</a></p>
+$('#qbox').innerHTML=`<button class="qx" type="button" aria-label="Close">×</button><a class="qdl" href="Santhiya_Venkatesh_Resume.pdf" download="Santhiya_Venkatesh_Resume.pdf">⬇ Download PDF</a><h2>Santhiya Venkatesh</h2><p>Software Engineer · Kalamazoo, Michigan</p><p class="qlinks">${EMAIL} · <a href="${LI}" target="_blank" rel="noopener">LinkedIn</a> · <a href="${GH}" target="_blank" rel="noopener">GitHub</a></p>
 <h3>Summary</h3><p>Software engineer with 5+ years across enterprise security, healthcare technology and supply-chain analytics. Java, C++, C# and PostgreSQL backends; Python data pipelines; RAG, LLM agents and ML models. MS Computer Science, Western Michigan University (4.0 GPA, Dec 2026). Open to full-time software, data and AI engineering roles.</p>
 <h3>Experience</h3>${jobs.map(j=>`<div class="qrow">${esc(j.title)}, ${esc(j.co)}<span>${esc(j.when)}</span></div><ul>${j.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`).join('')}
 <h3>Education</h3>${degs.map(([g,d,s,p])=>`<div class="qrow">${esc(d)}, ${esc(s)}<span>${esc(p)} · GPA ${g}</span></div>`).join('')}
